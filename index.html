@@ -183,6 +183,50 @@
     .dots i.on { background: var(--primary); }
     .keys { display: grid; grid-template-columns: repeat(3, 72px); gap: 14px; direction: ltr; }
     .keys button { width: 72px; height: 72px; border-radius: 50%; background: var(--glass); border: 1px solid var(--glass-line); box-shadow: var(--glass-shine); color: var(--text); font-size: 24px; cursor: pointer; }
+    .msgs > :first-child { margin-top: auto; }
+    body.in-chat #appScreen:not(.hidden) { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
+    body.in-chat #page-chat.active { flex: 1; height: auto; min-height: 0; }
+    .msgs { min-height: 0; gap: 3px; overflow-x: hidden; }
+    .msg { touch-action: pan-y; cursor: pointer; }
+    .msg small { text-align: left; }
+    .msgs .first { margin-top: 9px; }
+    .row .avatar.ghost { visibility: hidden; }
+    .day-sep { align-self: center; font-size: 11px; color: var(--muted); background: var(--card); border: 1px solid var(--border); border-radius: 99px; padding: 2px 12px; margin: 10px 0 4px; flex: none; }
+    .tick.seen { color: #9fdcff; font-weight: 800; }
+    .emoji { font-size: 19px; }
+    .stage { padding: 10px !important; margin-bottom: 8px; flex: none; }
+    .stage-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 700; }
+    .stage-title span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    .stage-video { height: 0; overflow: hidden; border-radius: 16px; background: #000; }
+    .stage-video iframe, .stage-video video, .stage-video > div { width: 100%; height: 100%; display: block; border: 0; }
+    body.on-watch .stage.has-video .stage-video { height: 230px; margin-top: 8px; }
+    body.in-chat .stage.has-video .stage-video { height: 200px; margin-top: 8px; }
+    .stage-ctrl { display: flex; align-items: center; gap: 6px; direction: ltr; margin-top: 6px; }
+    .stage-ctrl input { flex: 1; margin: 0; padding: 0; min-width: 0; accent-color: var(--primary); }
+    .stage-ctrl .icon-btn { width: 36px; height: 36px; font-size: 11px; font-weight: 800; }
+    .stage-ctrl small { font-size: 11px; white-space: nowrap; }
+    body:not(.in-chat) #chatWatch { display: none !important; }
+    .reminder { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .remind-row { margin-bottom: 14px; }
+    .remind-row input { margin-bottom: 6px; }
+    .remind-row a { color: var(--primary); font-size: 12px; font-weight: 700; }
+    .typing { align-self: flex-end; direction: ltr; display: flex; gap: 5px; width: max-content; margin-top: 6px; padding: 12px 16px; border-radius: 22px; background: var(--glass); border: 1px solid var(--glass-line); flex: none; }
+    .typing i { width: 8px; height: 8px; border-radius: 50%; background: var(--primary); animation: hop 1s infinite; }
+    .typing i:nth-child(2) { animation-delay: .15s; } .typing i:nth-child(3) { animation-delay: .3s; }
+    @keyframes hop { 0%, 60%, 100% { opacity: .35; transform: none; } 30% { opacity: 1; transform: translateY(-5px); } }
+    .pulse-btn { width: 96px; height: 96px; border-radius: 50%; margin: 6px auto; display: flex; align-items: center; justify-content: center; background: var(--glass); border: 1px solid var(--glass-line); box-shadow: var(--glass-shine); color: var(--primary); cursor: pointer; }
+    .pulse-btn .ic { width: 48px; height: 48px; fill: currentColor; }
+    .pulse-btn.beating .ic, .beat-ic { animation: beat .5s ease-in-out 4; }
+    .topic { direction: ltr; text-align: center; font-family: monospace; font-size: 12px; overflow-wrap: anywhere; margin: 8px 0; }
+    #wheel { width: 100%; max-width: 300px; display: block; margin: 0 auto; }
+    #wheelDisc { transform-origin: 150px 150px; }
+    #wheelDisc.spinning { transition: transform 4s cubic-bezier(.15,.7,.1,1); }
+    .sheet-back { position: fixed; inset: 0; z-index: 120; background: rgba(0,0,0,.45); display: flex; align-items: flex-end; justify-content: center; }
+    .sheet { width: 100%; max-width: 520px; background: var(--card); border-radius: 28px 28px 0 0; padding: 18px; max-height: 70vh; overflow-y: auto; }
+    .emoji-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 10px; }
+    .emoji-grid button, .slots button { background: transparent; border: none; border-radius: 50%; font-size: 24px; cursor: pointer; padding: 6px 0; }
+    .slots { display: flex; justify-content: center; gap: 8px; }
+    .slots button { width: 46px; height: 46px; border: 1px solid var(--border); }
     .hidden { display: none !important; }
     .badge { display: inline-block; background: rgba(255,255,255,0.2); padding: 4px 12px; border-radius: 99px; font-size: 12px; margin-top: 6px; }
     .status { font-size: 12px; color: var(--muted); text-align: center; margin-top: 8px; }
@@ -268,12 +312,26 @@
           <div id="errorLine"></div>
         </div>
       </div>
+      <button class="icon-btn" id="chatWatch" aria-label="نسمع سوا"><svg class="ic"><use href="#i-music"/></svg></button>
       <button class="icon-btn home-only" id="themeBtn" aria-label="الوضع الليلي"><svg class="ic"><use href="#i-moon"/></svg></button>
       <button class="icon-btn home-only" id="logoutBtn" aria-label="خروج"><svg class="ic"><use href="#i-logout"/></svg></button>
     </div>
 
+    <div id="stage" class="card stage hidden">
+      <div class="stage-title"><span id="stageTitle"></span><button class="del-btn" id="stageLeave" aria-label="اقفل عندي">✕</button></div>
+      <div class="stage-video" id="stageVideo"></div>
+      <button class="btn hidden" id="stageJoin" style="margin-top:8px;"></button>
+      <div class="stage-ctrl" id="stageCtrl">
+        <button class="icon-btn" id="stageBack" aria-label="ارجع 10 ثواني">-10</button>
+        <button class="icon-btn" id="stagePlay" aria-label="تشغيل وإيقاف"></button>
+        <button class="icon-btn" id="stageFwd" aria-label="قدّم 10 ثواني">+10</button>
+        <input type="range" id="stageSeek" min="0" max="1" step="1" value="0" />
+        <small id="stageTime"></small>
+      </div>
+    </div>
     <div id="makeupBanner" class="banner hidden"></div>
     <section class="page active" id="page-home">
+      <div id="reminders"></div>
     <!-- عداد الأيام -->
     <div class="card days-hero">
       <div style="font-size:14px; opacity:0.9;">مع بعض من يوم 17/12/2026</div>
@@ -288,6 +346,19 @@
       <div id="plant"></div>
       <div id="flowerText" class="status"></div>
       </div>
+
+    <div class="card" style="text-align:center;">
+      <h3>نبضة</h3>
+      <button class="pulse-btn" id="pulseBtn" aria-label="ابعت نبضة"><svg class="ic"><use href="#i-heart"/></svg></button>
+      <div id="pulseStatus" class="status">دوس والتاني يحس بيك</div>
+      <details style="margin-top:10px; text-align:right;">
+        <summary style="font-size:13px; cursor:pointer;">خلّي النبضة توصلك والتطبيق مقفول</summary>
+        <p class="status" style="text-align:right;">1. نزّل تطبيق ntfy المجاني من المتجر<br>2. دوس «انسخ الاسم»، وفي ntfy دوس + والصقه<br>3. اسمح له بالإشعارات والاهتزاز</p>
+        <div class="topic" id="myTopic"></div>
+        <button class="btn-outline" id="copyTopic">انسخ الاسم</button>
+        <a class="btn-outline" id="ntfyOpen" style="display:inline-block; text-decoration:none;">افتح في ntfy</a>
+      </details>
+    </div>
 
     <div class="card">
       <h3><svg class="ic"><use href="#i-heart"/></svg>صالحني</h3>
@@ -326,13 +397,51 @@
       <button class="menu-row" data-go="love"><svg class="ic"><use href="#i-mail"/></svg><span class="t">ركن الحب<small>البرطمان ورسايل افتحها لما</small></span><svg class="ic"><use href="#i-chev"/></svg></button>
     </section>
     <section class="page" id="page-memoriesHub">
+      <button class="menu-row" data-go="capsule"><svg class="ic"><use href="#i-lock"/></svg><span class="t">كبسولة الزمن<small>تتفتح في اليوم اللي تحددوه</small></span><svg class="ic"><use href="#i-chev"/></svg></button>
       <button class="menu-row" data-go="memories"><svg class="ic"><use href="#i-map"/></svg><span class="t">خريطة ذكرياتنا<small>محطاتنا المهمة</small></span><svg class="ic"><use href="#i-chev"/></svg></button>
       <button class="menu-row" data-go="photos"><svg class="ic"><use href="#i-image"/></svg><span class="t">الصور<small>ألبومنا</small></span><svg class="ic"><use href="#i-chev"/></svg></button>
       <button class="menu-row" data-go="month"><svg class="ic"><use href="#i-calendar"/></svg><span class="t">ملخص الشهر<small>أحلى اللي حصل</small></span><svg class="ic"><use href="#i-chev"/></svg></button>
     </section>
     <section class="page" id="page-usHub">
+      <button class="menu-row" data-go="wheel"><svg class="ic"><use href="#i-puzzle"/></svg><span class="t">عجلة القرار<small>محتارين؟ خليها تختار</small></span><svg class="ic"><use href="#i-chev"/></svg></button>
+      <button class="menu-row" data-go="watch"><svg class="ic"><use href="#i-play"/></svg><span class="t">مع بعض<small>نتفرج ونسمع في نفس الوقت</small></span><svg class="ic"><use href="#i-chev"/></svg></button>
       <button class="menu-row" data-go="game"><svg class="ic"><use href="#i-puzzle"/></svg><span class="t">تعرفني قد إيه؟<small>أسئلة ونقط</small></span><svg class="ic"><use href="#i-chev"/></svg></button>
       <button class="menu-row" data-go="wishes"><svg class="ic"><use href="#i-star"/></svg><span class="t">أمنياتنا وأحلامنا<small>اللي نفسنا فيه سوا</small></span><svg class="ic"><use href="#i-chev"/></svg></button>
+    </section>
+    <section class="page" id="page-wheel">
+      <div class="card" style="text-align:center;">
+        <h3>عجلة القرار</h3>
+        <svg id="wheel" viewBox="0 0 300 300"><g id="wheelDisc"></g><circle cx="150" cy="150" r="18" fill="var(--card)" stroke="var(--primary)" stroke-width="3"/><path d="M150 26L138 2H162Z" fill="var(--text)"/></svg>
+        <h3 id="wheelResult" style="min-height:1.6em; margin-top:8px;"></h3>
+        <button class="btn" id="spinBtn">لف العجلة</button>
+      </div>
+      <div class="card">
+        <input type="text" id="wheelInput" placeholder="حاجة محتارين فيها..." maxlength="40" />
+        <button class="btn" id="wheelAdd">ضيفها للعجلة</button>
+        <div id="wheelItems" style="margin-top:10px;"></div>
+      </div>
+    </section>
+    <section class="page" id="page-capsule">
+      <div class="card">
+        <h3><svg class="ic"><use href="#i-lock"/></svg>كبسولة الزمن</h3>
+        <input type="text" id="capTitle" placeholder="عنوان الكبسولة" maxlength="60" />
+        <textarea id="capText" rows="3" placeholder="الرسالة اللي هتتقفل"></textarea>
+        <label style="font-size:12px;">تتفتح يوم</label>
+        <input type="date" id="capDate" />
+        <input type="file" id="capImage" accept="image/*" />
+        <button class="btn" id="capAdd">اقفل الكبسولة</button>
+        <div id="capList"></div>
+      </div>
+    </section>
+    <section class="page" id="page-watch">
+      <div class="card">
+        <h3><svg class="ic"><use href="#i-play"/></svg>مع بعض</h3>
+        <p class="status" id="watchNow" style="margin:0 0 10px;"></p>
+        <input type="url" id="watchUrl" placeholder="رابط يوتيوب أو فيديو أو أغنية" dir="ltr" />
+        <button class="btn" id="watchStart">شغّل عندنا احنا الاتنين</button>
+        <label class="btn-outline" style="display:block; text-align:center; margin-top:8px;"><svg class="ic"><use href="#i-music"/></svg> أغنية أو فيديو من الموبايل (لحد 5 ميجا)<input type="file" id="watchFile" accept="audio/*,video/*" class="hidden" /></label>
+        <button class="btn-outline hidden" id="watchStop" style="width:100%; margin-top:8px;">إيقاف للكل</button>
+      </div>
     </section>
     <section class="page" id="page-profile">
       <div class="card" style="text-align:center;">
@@ -362,6 +471,16 @@
         <p class="status" style="margin:0 0 10px;">رقم سري من 4 أرقام على الموبايل ده</p>
         <button class="btn" id="lockToggle"></button>
       </div>
+      <div class="card">
+        <h3>الريأكشنات بتاعتي</h3>
+        <p class="status" style="margin:0 0 10px;">دوس على أي واحد وغيّره</p>
+        <div class="slots" id="reactSlots"></div>
+      </div>
+      <div class="card">
+        <h3><svg class="ic"><use href="#i-moon"/></svg>التذكيرات</h3>
+        <p class="status" style="margin:0 0 10px;">بتظهر في الرئيسية. ولو عايزها ترن والتطبيق مقفول، ضيفها للتقويم</p>
+        <div id="remindList"></div>
+      </div>
     </section>
     <section class="page" id="page-notes">
     <!-- رسائل قبل النوم -->
@@ -375,6 +494,7 @@
     <section class="page" id="page-chat">
 
       <div class="msgs" id="msgs"></div>
+      <div class="typing hidden" id="typingBubble" aria-label="بيكتب"><i></i><i></i><i></i></div>
       <div id="replyBar" class="hidden"><span id="replyText"></span><button class="del-btn" id="cancelReply">✕</button></div>
       <div id="uploadLine" class="status"></div>
       <div id="recBar" class="hidden"><button class="icon-btn" id="recCancel" aria-label="إلغاء"><svg class="ic"><use href="#i-trash"/></svg></button><span><span class="dot"></span>بيسجّل <span id="recTime">0:00</span></span><button class="icon-btn" id="recSend" aria-label="إرسال"><svg class="ic"><use href="#i-send"/></svg></button></div>
@@ -392,6 +512,8 @@
       <h3><svg class="ic"><use href="#i-heart"/></svg>برطمان الحب</h3>
       <input type="text" id="jarInput" placeholder="بحبك عشان..." />
       <button class="btn" id="jarAdd">حط الورقة في البرطمان</button>
+      <button class="btn-outline" id="jarRec" style="width:100%; margin-top:8px;"><svg class="ic"><use href="#i-mic"/></svg> سجّل ورقة صوتية</button>
+      <button class="btn-outline hidden" id="jarRecCancel" style="width:100%; margin-top:8px;">إلغاء التسجيل</button>
       <button class="btn-outline" id="jarDraw" style="width:100%; margin-top:8px;">اسحب ورقة النهارده</button>
       <div id="jarPaper"></div>
       <div id="jarCount" class="status"></div>
@@ -479,6 +601,13 @@
     <button data-go="memoriesHub"><svg class="ic"><use href="#i-image"/></svg><span>ذكرياتنا</span></button>
     <button data-go="usHub"><svg class="ic"><use href="#i-heart"/></svg><span>إحنا</span></button>
   </nav>
+  <div class="sheet-back hidden" id="emojiSheet">
+    <div class="sheet">
+      <input type="text" id="emojiInput" placeholder="اكتب أي إيموجي من الكيبورد" />
+      <button class="btn" id="emojiUse">استخدمه</button>
+      <div class="emoji-grid" id="emojiGrid"></div>
+    </div>
+  </div>
   <div class="who hidden" id="whoScreen">
     <div class="card" style="width:100%; max-width:360px; text-align:center;">
       <h3>انت مين؟</h3>
@@ -487,14 +616,7 @@
     </div>
   </div>
 
-  <!-- مشغل الموسيقى العائم -->
-  <button class="music-fab" id="musicFab" aria-label="أغنيتنا"><svg class="ic"><use href="#i-music"/></svg></button>
-  <div class="music-panel" id="musicPanel">
-    <h4 style="margin-bottom:8px;">أغنيتنا</h4>
-    <input type="text" id="songUrl" placeholder="رابط MP3 مباشر" />
-    <input type="file" id="songFile" accept="audio/*" />
-    <audio id="audioPlayer" controls style="width:100%; margin-top:6px;"></audio>
-  </div>
+  
 
   <!-- عرض الصورة بالحجم الكامل -->
   <div class="lightbox hidden" id="lightbox"><img id="lightboxImg" alt="صورة" /></div>
@@ -520,7 +642,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, deleteDoc, doc, setDoc, getDoc, getDocs, updateDoc, where, limit } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, deleteDoc, doc, setDoc, getDoc, getDocs, updateDoc, where, limit, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyBPJUlZqVJPXxVa8VSG0L1pVFWNHllH_b0",
@@ -607,7 +729,6 @@
         document.getElementById("userBadge").textContent = `مسجل بـ: ${user.email}`;
         stopListeners();
         startListeners();
-        loadSong();
         startExtras();
         if (savedPin()) openLock("unlock");
         $("tabbar").classList.remove("hidden");
@@ -623,6 +744,7 @@
       // رسائل قبل النوم
       unsubscribers.push(onSnapshot(query(collection(db, "notes"), orderBy("createdAt", "desc")), (snap) => {
         allNotes = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderReminders();
         const el = document.getElementById("notesList");
         el.innerHTML = allNotes.map(n => `
           <div class="note-item">
@@ -684,17 +806,14 @@
       $("tabbar").classList.add("hidden");
       allNotes = []; allWishes = []; allPhotos = [];
       ["notesList", "wishList", "photoGrid", "searchResults", "uploadStatus"].forEach(id => document.getElementById(id).innerHTML = "");
-      ["searchInput", "noteInput", "wishInput", "photoCaption", "photoInput", "songUrl", "songFile", "loginPass"].forEach(id => document.getElementById(id).value = "");
+      ["searchInput", "noteInput", "wishInput", "photoCaption", "photoInput", "loginPass"].forEach(id => document.getElementById(id).value = "");
       lightbox.classList.add("hidden");
       lightboxImg.removeAttribute("src");
-      audioPlayer.pause();
-      audioPlayer.removeAttribute("src");
-      audioPlayer.load();
     }
 
     window.delDoc = async (col, id) => {
       if (confirm("متأكد إنك عايز تحذفها؟")) {
-        const file = col === "messages" ? messages.find(x => x.id === id)?.file : null;
+        const file = col === "messages" || col === "jar" ? [...messages, ...jar].find(x => x.id === id)?.file : null;
         await deleteDoc(doc(db, col, id));
         if (file) removeChunks(file);
       }
@@ -708,7 +827,7 @@
       await addDoc(collection(db, "notes"), {
         text,
         author: auth.currentUser.email,
-        createdAt: Date.now()
+        createdAt: serverNow()
       });
       input.value = "";
     };
@@ -718,7 +837,7 @@
       const input = document.getElementById("wishInput");
       const text = input.value.trim();
       if (!text) return;
-      await addDoc(collection(db, "wishes"), { text, createdAt: Date.now() });
+      await addDoc(collection(db, "wishes"), { text, createdAt: serverNow() });
       input.value = "";
     };
 
@@ -735,7 +854,7 @@
         await addDoc(collection(db, "photos"), {
           dataUrl,
           caption,
-          createdAt: Date.now()
+          createdAt: serverNow()
         });
         fileInput.value = "";
         document.getElementById("photoCaption").value = "";
@@ -813,54 +932,6 @@
       res.innerHTML = `النتائج: ${nCount} رسالة • ${wCount} أمنية • ${pCount} صورة`;
     };
 
-    // مشغل الموسيقى
-    const musicPanel = document.getElementById("musicPanel");
-    document.getElementById("musicFab").onclick = () => {
-      musicPanel.style.display = musicPanel.style.display === "block" ? "none" : "block";
-    };
-    const audioPlayer = document.getElementById("audioPlayer");
-    // الرابط بيتحفظ سحابياً، والملف بيتحفظ على الجهاز ده بس
-    function songStore(mode, run) {
-      return new Promise((resolve, reject) => {
-        const open = indexedDB.open("molaf", 1);
-        open.onupgradeneeded = () => open.result.createObjectStore("song");
-        open.onerror = () => reject(open.error);
-        open.onsuccess = () => {
-          const tx = open.result.transaction("song", mode);
-          const req = run(tx.objectStore("song"));
-          tx.oncomplete = () => { open.result.close(); resolve(req.result); };
-          tx.onerror = () => reject(tx.error);
-        };
-      });
-    }
-    async function loadSong() {
-      try {
-        const file = await songStore("readonly", st => st.get("file")).catch(() => null);
-        if (file) { audioPlayer.src = URL.createObjectURL(file); return; }
-        const snap = await getDoc(doc(db, "settings", "song"));
-        if (snap.exists() && snap.data().url) {
-          audioPlayer.src = snap.data().url;
-          document.getElementById("songUrl").value = snap.data().url;
-        }
-      } catch (e) { console.warn("song load failed", e); }
-    }
-    document.getElementById("songUrl").onchange = async (e) => {
-      const url = e.target.value.trim();
-      if (!url) return;
-      audioPlayer.src = url;
-      try {
-        await songStore("readwrite", st => st.delete("file")).catch(() => {});
-        await setDoc(doc(db, "settings", "song"), { url });
-      } catch (err) { alert("الأغنية ما اتحفظتش، جرب تاني."); }
-    };
-    document.getElementById("songFile").onchange = async (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      audioPlayer.src = URL.createObjectURL(file);
-      try { await songStore("readwrite", st => st.put(file, "file")); }
-      catch (err) { alert("الأغنية شغالة بس ما اتحفظتش على الجهاز."); }
-    };
-
     // ============ القايمة الجانبية والشات ومزايا الحب ============
     const $ = (id) => document.getElementById(id);
     let profiles = {}, messages = [], jar = [], letters = [], quiz = [], memories = [], dreams = [];
@@ -891,19 +962,21 @@
     // ---------- التنقل ----------
     const PARENT = { messagesHub:"home", memoriesHub:"home", usHub:"home", profile:"home",
       chat:"messagesHub", notes:"messagesHub", love:"messagesHub",
-      memories:"memoriesHub", photos:"memoriesHub", month:"memoriesHub", game:"usHub", wishes:"usHub" };
+      memories:"memoriesHub", photos:"memoriesHub", month:"memoriesHub", game:"usHub", wishes:"usHub", watch:"usHub", wheel:"usHub", capsule:"memoriesHub" };
     const TITLES = { home:"محمد وسولاف", messagesHub:"الرسايل", memoriesHub:"ذكرياتنا", usHub:"إحنا", profile:"البروفايل والإعدادات",
-      chat:"الشات", notes:"رسائل قبل النوم", love:"ركن الحب", memories:"خريطة ذكرياتنا", photos:"الصور", month:"ملخص الشهر", game:"تعرفني قد إيه؟", wishes:"أمنياتنا وأحلامنا" };
+      chat:"الشات", notes:"رسائل قبل النوم", love:"ركن الحب", memories:"خريطة ذكرياتنا", photos:"الصور", month:"ملخص الشهر", game:"تعرفني قد إيه؟", wishes:"أمنياتنا وأحلامنا", watch:"مع بعض", wheel:"عجلة القرار", capsule:"كبسولة الزمن" };
     function show(page) {
-      if (page !== "chat") endRecording(false);
+      if (page !== currentPage) endRecording(false);
       currentPage = page;
       document.querySelectorAll(".page").forEach(p => p.classList.toggle("active", p.id === `page-${page}`));
       const tab = PARENT[page] === "home" ? page : PARENT[page];
       $("tabbar").querySelectorAll("button").forEach(b => b.classList.toggle("active", b.dataset.go === tab));
       document.body.classList.toggle("on-home", page === "home");
       document.body.classList.toggle("in-chat", page === "chat");
+      document.body.classList.toggle("on-watch", page === "watch");
       $("backBtn").classList.toggle("hidden", page === "home");
-      if (page === "profile" && auth.currentUser) { fillProfile(); renderSettings(); }
+      if (page === "profile" && auth.currentUser) { fillProfile(); renderSettings(); renderReminderSettings(); }
+      if (page === "home") renderReminders();
       updateHeader();
       window.scrollTo(0, 0);
       if (page === "chat") { renderChat(true); markRead(); }
@@ -943,12 +1016,18 @@
       if (chat && who) {
         const st = status[who] || {};
         const lastMsg = messages.filter(m => m.uid === who).at(-1)?.createdAt || 0;
-        if (Date.now() - (st.typingAt || 0) < 4000 && st.typingAt > lastMsg) line = "بيكتب دلوقتي…";
-        else if (Date.now() - (st.activeAt || 0) < 90000) line = "متصل دلوقتي";
+        if (serverNow() - (st.typingAt || 0) < 4000 && st.typingAt > lastMsg) line = "بيكتب دلوقتي…";
+        else if (serverNow() - (st.activeAt || 0) < 90000) line = "متصل دلوقتي";
         else if (st.activeAt) line = `آخر ظهور ${when(st.activeAt)}`;
         else line = profiles[who]?.about || "";
       }
       $("userBadge").textContent = line;
+      const typing = chat && line === "بيكتب دلوقتي…", bubble = $("typingBubble");
+      if (bubble.classList.contains("hidden") === typing) {
+        const box = $("msgs"), atEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
+        bubble.classList.toggle("hidden", !typing);
+        if (atEnd) box.scrollTop = box.scrollHeight;
+      }
       $("myAvatar").innerHTML = avatarHtml(me());
     }
     $("headAvatar").onclick = () => {
@@ -974,7 +1053,7 @@
     };
     // "متصل دلوقتي"
     function heartbeat() {
-      if (auth.currentUser && !document.hidden) setDoc(doc(db, "status", me()), { activeAt: Date.now() }, { merge: true }).catch(console.warn);
+      if (auth.currentUser && !document.hidden) setDoc(doc(db, "status", me()), { activeAt: serverNow() }, { merge: true }).catch(console.warn);
     }
     setInterval(heartbeat, 45000);
     document.addEventListener("visibilitychange", heartbeat);
@@ -1044,17 +1123,21 @@
       });
     }
     function renderChat(toBottom) {
+      if (swipe?.side) return;
       const box = $("msgs");
       const stick = toBottom || box.scrollHeight - box.scrollTop - box.clientHeight < 60;
       const partnerRead = status[partnerId()]?.readAt || 0;
-      box.innerHTML = (messages.length >= msgLimit ? `<button class="chip" data-older>رسايل أقدم</button>` : "") + messages.map(m => {
-        const mine = m.uid === me();
-        const reactions = Object.values(m.reactions || {}).map(reactIcon).join("");
+      box.innerHTML = (messages.length >= msgLimit ? `<button class="chip" data-older>رسايل أقدم</button>` : "") + messages.map((m, i) => {
+        const mine = m.uid === me(), prev = messages[i - 1];
+        const date = new Date(m.createdAt), newDay = !prev || dayKey(new Date(prev.createdAt)) !== dayKey(date);
+        const first = newDay || prev.uid !== m.uid || m.createdAt - prev.createdAt > 5 * 60000;
+        const sep = !newDay ? "" : `<div class="day-sep">${dayKey(date) === dayKey() ? "النهارده" : date.toLocaleDateString("ar-EG", { weekday: "long", day: "numeric", month: "long" })}</div>`;
+        const reactions = Object.values(m.reactions || {}).filter(Boolean).map(showReact).join("");
         const actions = selectedMsg !== m.id ? "" : `<div class="msg-actions">
-          ${Object.keys(REACTS).map(x => `<button class="chip" data-react="${x}" aria-label="${x}">${icon(REACTS[x])}</button>`).join("")}
+          ${myReacts().map(x => `<button class="chip emoji" data-react="${escapeHtml(x)}">${escapeHtml(x)}</button>`).join("")}<button class="chip emoji" data-more aria-label="إيموجي تاني">＋</button>
           <button class="chip" data-reply>${icon("reply")} رد</button>${mine ? `<button class="chip" data-remove>حذف</button>` : ""}</div>`;
-        const bubble = `<div class="msg ${mine ? "mine" : ""}" data-msg="${m.id}">${m.replyTo ? `<div class="quote">${escapeHtml(m.replyTo)}</div>` : ""}${safeImg(m.image) ? `<img src="${m.image}" alt="صورة" />` : ""}<div class="media">${mediaHtml(m)}</div>${escapeHtml(m.text || "")}<small>${escapeHtml(nameOf(m.uid))} • ${when(m.createdAt)}${mine ? (partnerRead >= m.createdAt ? " • اتشافت ✓✓" : " • ✓") : ""}${reactions ? ` • <span class="reacts">${reactions}</span>` : ""}</small>${actions}</div>`;
-        return mine ? bubble : `<div class="row"><span class="avatar small">${avatarHtml(m.uid)}</span>${bubble}</div>`;
+        const bubble = `<div class="msg ${mine ? "mine" : ""} ${mine && first ? "first" : ""}" data-msg="${m.id}" data-media="${m.id}">${m.replyTo ? `<div class="quote">${escapeHtml(m.replyTo)}</div>` : ""}${safeImg(m.image) ? `<img src="${m.image}" alt="صورة" />` : ""}<div class="media">${mediaHtml(m)}</div>${escapeHtml(m.text || "")}<small>${date.toLocaleTimeString("ar-EG", { hour: "numeric", minute: "2-digit" })}${mine ? (partnerRead >= m.createdAt ? ` <span class="tick seen">✓✓</span>` : ` <span class="tick">✓</span>`) : ""}${reactions ? ` <span class="reacts">${reactions}</span>` : ""}</small>${actions}</div>`;
+        return sep + (mine ? bubble : `<div class="row ${first ? "first" : ""}"><span class="avatar small ${first ? "" : "ghost"}">${avatarHtml(m.uid)}</span>${bubble}</div>`);
       }).join("") || `<div class="status">ابدأوا أول رسالة</div>`;
       if (stick) box.scrollTop = box.scrollHeight;
       const readAt = status[me()]?.readAt || 0;
@@ -1076,23 +1159,27 @@
       $("replyText").textContent = text ? `رد على: ${text}` : "";
     }
     $("cancelReply").onclick = () => setReply(null);
+    // الصور بتحمّل بعد الرسم، فنفضل عند آخر رسالة
+    $("msgs").addEventListener("load", () => { const box = $("msgs"); if (box.scrollHeight - box.scrollTop - box.clientHeight < 400) box.scrollTop = box.scrollHeight; }, true);
     $("msgs").onclick = (e) => {
+      if (swiped) { swiped = false; return; }
       if (e.target.hasAttribute("data-older")) { msgLimit += 100; listenMessages(); return; }
       const el = e.target.closest("[data-msg]");
-      const hit = e.target.closest("[data-react],[data-reply],[data-remove],[data-play],[data-file]");
+      const hit = e.target.closest("[data-react],[data-more],[data-reply],[data-remove],[data-play],[data-file]");
       if (!el) return;
       const m = messages.find(x => x.id === el.dataset.msg);
       if (e.target.tagName === "IMG") { lightboxImg.src = e.target.src; lightbox.classList.remove("hidden"); return; }
       if (hit?.hasAttribute("data-play")) return playMessage(m);
       if (hit?.hasAttribute("data-file")) return saveFile(m);
-      if (hit?.dataset.react) safely(() => updateDoc(doc(db, "messages", m.id), { [`reactions.${me()}`]: hit.dataset.react }));
+      if (hit?.dataset.react) react(m.id, hit.dataset.react);
+      else if (hit?.hasAttribute("data-more")) openEmoji(value => react(m.id, value));
       else if (hit?.hasAttribute("data-reply")) { setReply(label(m).slice(0, 80)); $("chatInput").focus(); }
       else if (hit?.hasAttribute("data-remove")) window.delDoc("messages", m.id);
       selectedMsg = selectedMsg === m.id ? null : m.id;
       renderChat(false);
     };
     async function sendMessage(extra) {
-      const data = { uid: me(), createdAt: Date.now(), ...extra };
+      const data = { uid: me(), createdAt: serverNow(), ...extra };
       if (replyTo) data.replyTo = replyTo;
       setReply(null);
       return safely(async () => {
@@ -1115,9 +1202,11 @@
     };
     $("chatInput").oninput = () => {
       toggleSend();
+      // لو مسح الكلام، الفقاعة تختفي على طول
+      if (!$("chatInput").value) { lastTyping = 0; setDoc(doc(db, "status", me()), { typingAt: 0 }, { merge: true }).catch(console.warn); return; }
       if (Date.now() - lastTyping < 2000) return;
       lastTyping = Date.now();
-      setDoc(doc(db, "status", me()), { typingAt: lastTyping }, { merge: true }).catch(console.warn);
+      setDoc(doc(db, "status", me()), { typingAt: serverNow() }, { merge: true }).catch(console.warn);
     };
     function renderTyping() { if (currentPage === "chat") updateHeader(); }
     setInterval(renderTyping, 1500);
@@ -1127,10 +1216,10 @@
     const MAX_FILE = 5 * 1024 * 1024, PART = 700000;
     const player = new Audio(), fileCache = new Map();
     let playingId = null, recorder = null, recTimer = null, recStream = null;
-    const REACTS = { heart: "heart", laugh: "laugh", love: "star", sad: "sad" };
-    const OLD_REACTS = { "❤️": "heart", "😂": "laugh", "🥹": "love", "😘": "love", "😢": "sad" };
+    const REACTS = ["❤️", "😂", "🥹", "😘", "😢"];
+    const OLD_REACTS = { heart: "❤️", laugh: "😂", love: "🥹", sad: "😢" };
     const icon = (n) => `<svg class="ic"><use href="#i-${n}"/></svg>`;
-    const reactIcon = (v) => { const k = REACTS[v] ? v : OLD_REACTS[v]; return k ? icon(REACTS[k]) : ""; };
+    const showReact = (v) => escapeHtml(OLD_REACTS[v] || v);
     const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
     const label = (m) => m.text || (m.kind === "voice" ? "رسالة صوتية" : m.file ? m.file.name : "صورة");
 
@@ -1146,10 +1235,10 @@
       return `${m.kind === "audio" ? `<div class="file-name">${escapeHtml(m.file.name)}</div>` : ""}<div class="player"><button class="play" data-play aria-label="تشغيل">${icon(on && !player.paused ? "pause" : "play")}</button><div class="wave">${bars}</div><small>${on ? clock(player.currentTime) : m.file.dur ? clock(m.file.dur) : ""}</small></div>`;
     }
 
-    async function uploadFile(blob, name, kind, dur) {
-      if (blob.size > MAX_FILE) { alert("أكبر حجم مسموح 5 ميجا"); return; }
-      const fileId = `f${Date.now()}${Math.random().toString(36).slice(2, 8)}`;
-      let parts = 0;
+    async function storeFile(blob, name, dur) {
+      if (blob.size > MAX_FILE) { alert("أكبر حجم مسموح 5 ميجا"); return null; }
+      const file = { id: `f${Date.now()}${Math.random().toString(36).slice(2, 8)}`, name: name.slice(0, 120), mime: blob.type, size: blob.size, parts: 0 };
+      if (dur) file.dur = dur;
       const ok = await safely(async () => {
         const data = await new Promise((resolve, reject) => {
           const reader = new FileReader();
@@ -1158,15 +1247,19 @@
           reader.readAsDataURL(blob);
         });
         const total = Math.ceil(data.length / PART);
-        for (; parts < total; parts++) {
-          $("uploadLine").textContent = `جاري الإرسال ${Math.round(parts / total * 100)}%`;
-          await setDoc(doc(db, "chunks", `${fileId}_${parts}`), { data: data.slice(parts * PART, (parts + 1) * PART) });
+        for (; file.parts < total; file.parts++) {
+          $("uploadLine").textContent = `جاري الإرسال ${Math.round(file.parts / total * 100)}%`;
+          await setDoc(doc(db, "chunks", `${file.id}_${file.parts}`), { data: data.slice(file.parts * PART, (file.parts + 1) * PART) });
         }
       });
-      const file = { id: fileId, name: name.slice(0, 120), mime: blob.type, size: blob.size, parts };
-      if (dur) file.dur = dur;
-      if (!ok || !await sendMessage({ kind, file })) removeChunks(file);
       $("uploadLine").textContent = "";
+      if (ok) return file;
+      removeChunks(file);
+      return null;
+    }
+    async function uploadFile(blob, name, kind, dur) {
+      const file = await storeFile(blob, name, dur);
+      if (file && !await sendMessage({ kind, file })) removeChunks(file);
     }
     function removeChunks(file) {
       for (let i = 0; i < file.parts; i++) deleteDoc(doc(db, "chunks", `${file.id}_${i}`)).catch(console.warn);
@@ -1177,7 +1270,7 @@
       try {
         const snaps = await Promise.all(Array.from({ length: m.file.parts }, (_, i) => getDoc(doc(db, "chunks", `${m.file.id}_${i}`))));
         const bytes = snaps.map(s => Uint8Array.from(atob(s.data().data), c => c.charCodeAt(0)));
-        const type = m.kind !== "file" && m.file.mime.startsWith("audio/") ? m.file.mime : "application/octet-stream";
+        const type = m.kind !== "file" && /^(audio|video)\//.test(m.file.mime) ? m.file.mime : "application/octet-stream";
         const url = URL.createObjectURL(new Blob(bytes, { type }));
         fileCache.set(m.file.id, url);
         return url;
@@ -1187,7 +1280,6 @@
       try {
         if (playingId !== m.id) {
           const url = await fileUrl(m);
-          audioPlayer.pause();
           playingId = m.id;
           player.src = url;
           await player.play();
@@ -1195,6 +1287,7 @@
         else player.pause();
       } catch (e) { console.warn(e); alert("الصوت ما اشتغلش، جرب تاني."); }
       renderChat(false);
+      renderJar();
     }
     async function saveFile(m) {
       try {
@@ -1208,13 +1301,12 @@
     }
     // تحديث المشغل لوحده من غير ما نعيد رسم الشات كله
     function updatePlayer() {
-      const m = messages.find(x => x.id === playingId);
-      const el = document.querySelector(`[data-msg="${playingId}"] .media`);
-      if (m && el) el.innerHTML = mediaHtml(m);
+      const m = [...messages, ...jar].find(x => x.id === playingId);
+      document.querySelectorAll(`[data-media="${playingId}"] .media`).forEach(el => { if (m) el.innerHTML = mediaHtml(m); });
     }
     let lastPaint = 0;
     player.ontimeupdate = () => { if (Date.now() - lastPaint > 350) { lastPaint = Date.now(); updatePlayer(); } };
-    player.onended = () => { playingId = null; renderChat(false); };
+    player.onended = () => { playingId = null; renderChat(false); renderJar(); };
 
     $("chatFile").onchange = async (e) => {
       const file = e.target.files[0];
@@ -1224,48 +1316,58 @@
 
     function endRecording(send) {
       if (!recorder) return;
-      recorder.send = send;
-      if (recorder.state !== "inactive") recorder.stop();
+      const rec = recorder, ui = rec.ui;
+      rec.send = send;
       recorder = null;
+      if (rec.state !== "inactive") rec.stop();
       clearInterval(recTimer);
       recStream.getTracks().forEach(t => t.stop());
-      $("recBar").classList.add("hidden");
-      document.querySelector(".composer").classList.remove("hidden");
+      ui.stop();
     }
     let asking = false;
-    $("micBtn").onclick = async () => {
+    async function startRecording(ui) {
       if (recorder || asking) return;
       asking = true;
+      const page = currentPage;
       try {
         recStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        if (currentPage !== "chat" || !auth.currentUser) { recStream.getTracks().forEach(t => t.stop()); return; }
+        if (currentPage !== page || !auth.currentUser) { recStream.getTracks().forEach(t => t.stop()); return; }
         const mimeType = ["audio/mp4", "audio/webm"].find(t => MediaRecorder.isTypeSupported(t));
         const rec = new MediaRecorder(recStream, { mimeType, audioBitsPerSecond: 32000 });
         const chunks = [], start = Date.now();
+        rec.ui = ui;
         rec.ondataavailable = (e) => chunks.push(e.data);
         rec.onstop = () => {
           if (!rec.send) return;
           const blob = new Blob(chunks, { type: (rec.mimeType || mimeType).split(";")[0] });
-          uploadFile(blob, "voice", "voice", Math.max(1, Math.round((Date.now() - start) / 1000)));
+          ui.done(blob, Math.max(1, Math.round((Date.now() - start) / 1000)));
         };
         recorder = rec;
         rec.start();
         player.pause();
-        audioPlayer.pause();
-        $("recTime").textContent = "0:00";
+        media?.ready() && media.mute(true);
+        ui.start();
         recTimer = setInterval(() => {
           const s = (Date.now() - start) / 1000;
-          $("recTime").textContent = clock(s);
+          ui.tick(s);
           if (s >= 180) endRecording(true);
         }, 500);
-        $("recBar").classList.remove("hidden");
-        document.querySelector(".composer").classList.add("hidden");
       } catch (e) {
         console.warn(e);
         recStream?.getTracks().forEach(t => t.stop());
         alert("الميكروفون مش متاح. اسمح للتطبيق بيه، أو افتحه من Chrome.");
       } finally { asking = false; }
-    };
+    }
+    function chatRecUi(on) {
+      $("recBar").classList.toggle("hidden", !on);
+      document.querySelector(".composer").classList.toggle("hidden", on);
+    }
+    $("micBtn").onclick = () => startRecording({
+      start: () => { $("recTime").textContent = "0:00"; chatRecUi(true); },
+      tick: (s) => { $("recTime").textContent = clock(s); },
+      stop: () => chatRecUi(false),
+      done: (blob, dur) => uploadFile(blob, "voice", "voice", dur)
+    });
     $("recCancel").onclick = () => endRecording(false);
     $("recSend").onclick = () => endRecording(true);
     function toggleSend() {
@@ -1367,6 +1469,481 @@
       else if (savedPin() && hiddenAt && Date.now() - hiddenAt > 60000) openLock("unlock");
     });
 
+    // ---------- وقت السيرفر: عشان ترتيب الرسايل والتزامن حتى لو ساعة موبايل مش مظبوطة ----------
+    let clockOffset = 0;
+    const serverNow = () => Date.now() + clockOffset;
+    async function syncClock() {
+      try {
+        const ref = doc(db, "status", me()), t0 = Date.now();
+        await setDoc(ref, { ping: serverTimestamp() }, { merge: true });
+        const t1 = Date.now(), ping = (await getDoc(ref)).data()?.ping;
+        const server = ping?.toMillis ? ping.toMillis() : ping;
+        if (server) clockOffset = server - (t0 + t1) / 2;
+      } catch (e) { console.warn(e); }
+    }
+
+    // ---------- مشاهدة وسماع مع بعض ----------
+    let together = null, media = null, joined = false, session = "", stuck = 0, dragging = false, ytReady = null;
+
+    function youtubeId(url) {
+      try {
+        const u = new URL(url), host = u.hostname.replace(/^(www|m|music)\./, "");
+        let id = "";
+        if (host === "youtu.be") id = u.pathname.slice(1).split("/")[0];
+        else if (host === "youtube.com") id = u.searchParams.get("v") || u.pathname.match(/^\/(?:shorts|live|embed)\/([\w-]+)/)?.[1] || "";
+        return /^[\w-]{11}$/.test(id) ? id : "";
+      } catch { return ""; }
+    }
+    function loadYouTube() {
+      ytReady ||= new Promise((resolve, reject) => {
+        window.onYouTubeIframeAPIReady = resolve;
+        const tag = document.createElement("script");
+        tag.src = "https://www.youtube.com/iframe_api";
+        tag.onerror = () => { ytReady = null; reject(new Error("youtube")); };
+        document.head.appendChild(tag);
+      });
+      return ytReady;
+    }
+    const expected = () => together.playing ? together.pos + Math.max(0, serverNow() - together.at) / 1000 : together.pos;
+
+    function unload() {
+      media?.destroy();
+      media = null;
+      $("stageVideo").innerHTML = "";
+      stuck = 0;
+    }
+    async function load() {
+      unload();
+      const mine = session, state = together;
+      const current = () => joined && session === mine;
+      const failed = () => alert("الرابط ده ما اشتغلش جوه التطبيق. جرب رابط يوتيوب أو رابط فيديو مباشر.");
+      try {
+        if (state.kind === "yt") {
+          await loadYouTube();
+          if (!current()) return;
+          const holder = document.createElement("div");
+          $("stageVideo").appendChild(holder);
+          let ready = false;
+          const yt = new YT.Player(holder, {
+            videoId: state.src, width: "100%", height: "100%",
+            playerVars: { controls: 0, playsinline: 1, rel: 0, disablekb: 1 },
+            events: {
+              onReady: () => { ready = true; apply(true); },
+              onError: () => alert("الفيديو ده صاحبه مانع تشغيله برا يوتيوب."),
+              onStateChange: (e) => { if (e.data === 0) ended(); }
+            }
+          });
+          media = {
+            ready: () => ready, play: () => yt.playVideo(), pause: () => yt.pauseVideo(), seek: (t) => yt.seekTo(t, true),
+            time: () => yt.getCurrentTime() || 0, duration: () => yt.getDuration() || 0,
+            paused: () => ![1, 3].includes(yt.getPlayerState()), buffering: () => yt.getPlayerState() === 3,
+            mute: (on) => on ? yt.mute() : yt.unMute(), destroy: () => yt.destroy()
+          };
+        } else {
+          const src = state.kind === "file" ? await fileUrl({ kind: "audio", file: state.file }) : state.src;
+          if (!current()) return;
+          const el = document.createElement("video");
+          el.playsInline = true;
+          el.onloadedmetadata = () => apply(true);
+          el.onerror = failed;
+          el.onended = ended;
+          el.src = src;
+          $("stageVideo").appendChild(el);
+          media = {
+            ready: () => el.readyState > 0, play: () => el.play().catch(() => {}), pause: () => el.pause(), seek: (t) => { el.currentTime = t; },
+            time: () => el.currentTime, duration: () => isFinite(el.duration) ? el.duration : 0,
+            paused: () => el.paused, buffering: () => el.seeking || (!el.paused && el.readyState < 3),
+            mute: (on) => { el.muted = on; }, destroy: () => { el.onerror = null; el.pause(); el.removeAttribute("src"); el.load(); }
+          };
+        }
+      } catch (e) { console.warn(e); failed(); }
+    }
+    function apply(force) {
+      if (!media?.ready() || !together?.kind) return;
+      const target = expected(), length = media.duration();
+      if (length && target >= length) { if (!media.paused()) media.pause(); return; }
+      if (!media.buffering() && Math.abs(media.time() - target) > (force ? 0.7 : 2.5)) media.seek(target);
+      if (together.playing && media.paused()) media.play();
+      if (!together.playing && !media.paused()) media.pause();
+    }
+    function publish(playing, pos) {
+      together = { ...together, playing, pos: Math.max(0, pos), at: serverNow(), by: me() };
+      apply(true);
+      renderStage();
+      safely(() => updateDoc(doc(db, "settings", "together"), { playing, pos: together.pos, at: together.at, by: together.by }));
+    }
+    function ended() { if (together?.playing) publish(false, 0); }
+
+    function renderStage() {
+      const on = !!together?.kind;
+      $("stage").classList.toggle("hidden", !on);
+      $("watchNow").textContent = on ? `شغال دلوقتي: ${together.title}` : "مفيش حاجة شغالة دلوقتي";
+      $("watchStop").classList.toggle("hidden", !on);
+      if (!on) return;
+      $("stage").classList.toggle("has-video", joined && together.kind !== "file");
+      $("stageTitle").textContent = `${together.title} • ${together.by === me() ? "انت" : nameOf(together.by)}`;
+      const blocked = joined && together.playing && stuck > 2;
+      $("stageJoin").classList.toggle("hidden", joined && !blocked);
+      $("stageJoin").textContent = blocked ? "دوس عشان الصوت يبدأ" : "انضم ونسمع سوا";
+      $("stageCtrl").classList.toggle("hidden", !joined);
+      $("stagePlay").innerHTML = icon(together.playing ? "pause" : "play");
+      const length = media?.ready() ? media.duration() : 0, t = media?.ready() ? media.time() : expected();
+      if (!dragging) { $("stageSeek").max = Math.max(1, length); $("stageSeek").value = t; }
+      $("stageTime").textContent = length ? `${clock(t)} / ${clock(length)}` : clock(t);
+    }
+    function onTogether(data) {
+      together = data;
+      const next = data?.kind ? data.session : "";
+      if (next !== session) {
+        session = next;
+        unload();
+        joined = !!next && data.by === me();
+        if (joined) load();
+      } else apply(true);
+      renderStage();
+    }
+    setInterval(() => {
+      if (!auth.currentUser || !together?.kind) return;
+      if (joined) {
+        apply(false);
+        stuck = together.playing && media?.ready() && media.paused() ? stuck + 1 : 0;
+        media?.ready() && media.mute(!!recorder || !player.paused);
+      }
+      renderStage();
+    }, 1000);
+
+    async function startTogether(data) {
+      const old = together?.file;
+      const ok = await safely(() => setDoc(doc(db, "settings", "together"), {
+        ...data, playing: true, pos: 0, at: serverNow(), by: me(), session: `s${Date.now()}${Math.random().toString(36).slice(2, 6)}`
+      }));
+      if (ok && old) removeChunks(old);
+      return ok;
+    }
+    $("watchStart").onclick = async () => {
+      const url = $("watchUrl").value.trim();
+      if (!/^https?:\/\//i.test(url)) return alert("الصق رابط يبدأ بـ https://");
+      const id = youtubeId(url);
+      const title = id ? "فيديو يوتيوب" : decodeURI(url.split("?")[0].split("/").pop() || "رابط").slice(0, 60);
+      if (await startTogether(id ? { kind: "yt", src: id, title } : { kind: "url", src: url, title })) $("watchUrl").value = "";
+    };
+    $("watchFile").onchange = async (e) => {
+      const file = e.target.files[0];
+      e.target.value = "";
+      if (!file) return;
+      if (!/^(audio|video)\//.test(file.type)) return alert("اختار ملف صوت أو فيديو");
+      const stored = await storeFile(file, file.name);
+      if (stored && !await startTogether({ kind: "file", file: stored, title: file.name.slice(0, 60) })) removeChunks(stored);
+    };
+    $("watchStop").onclick = async () => {
+      const old = together?.file;
+      if (await safely(() => setDoc(doc(db, "settings", "together"), { kind: "" })) && old) removeChunks(old);
+    };
+    $("stageLeave").onclick = () => { joined = false; unload(); renderStage(); };
+    $("stageJoin").onclick = () => {
+      stuck = 0;
+      if (!joined) { joined = true; load(); }
+      else media?.play();
+      renderStage();
+    };
+    $("stagePlay").onclick = () => publish(!together.playing, media?.ready() ? media.time() : expected());
+    $("stageBack").onclick = () => publish(together.playing, (media?.ready() ? media.time() : expected()) - 10);
+    $("stageFwd").onclick = () => publish(together.playing, (media?.ready() ? media.time() : expected()) + 10);
+    $("stageSeek").oninput = () => { dragging = true; };
+    $("stageSeek").onchange = (e) => { dragging = false; publish(together.playing, Number(e.target.value)); };
+    $("chatWatch").onclick = () => go("watch");
+    function resetTogether() {
+      unload();
+      together = null; joined = false; session = ""; dragging = false; clockOffset = 0;
+      $("stage").classList.add("hidden");
+      $("watchUrl").value = "";
+    }
+
+    // ---------- السحب: رسالتي شمال رد ويمين حذف، رسالة التاني يمين رد ----------
+    let swipe = null, swiped = false;
+    $("msgs").addEventListener("touchstart", (e) => {
+      const el = e.target.closest("[data-msg]");
+      swiped = false;
+      swipe = el && !e.target.closest("button") ? { el, x: e.touches[0].clientX, y: e.touches[0].clientY, dx: 0, side: false } : null;
+    }, { passive: true });
+    $("msgs").addEventListener("touchmove", (e) => {
+      if (!swipe) return;
+      const dx = e.touches[0].clientX - swipe.x, dy = e.touches[0].clientY - swipe.y;
+      if (!swipe.side) {
+        if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) { swipe = null; return; }
+        if (Math.abs(dx) < 12) return;
+        swipe.side = true;
+      }
+      const mine = swipe.el.classList.contains("mine");
+      swipe.dx = Math.max(mine ? -100 : 0, Math.min(100, dx));
+      swipe.mine = mine;
+      swipe.el.style.transform = `translateX(${swipe.dx}px)`;
+      swipe.el.style.opacity = mine && swipe.dx > 70 ? ".5" : "";
+    }, { passive: true });
+    function endSwipe(cancelled) {
+      if (!swipe) return;
+      const { el, dx, side, mine } = swipe;
+      swipe = null;
+      el.style.transform = ""; el.style.opacity = "";
+      swiped = side;
+      setTimeout(() => { swiped = false; }, 250);
+      const m = messages.find(x => x.id === el.dataset.msg);
+      renderChat(false);
+      if (cancelled || !m) return;
+      const reply = mine ? dx < -70 : dx > 70;
+      if (reply) { setReply(label(m).slice(0, 80)); $("chatInput").focus(); }
+      else if (mine && dx > 70) window.delDoc("messages", m.id);
+    }
+    $("msgs").addEventListener("touchend", () => endSwipe(false));
+    $("msgs").addEventListener("touchcancel", () => endSwipe(true));
+
+    // ---------- البرطمان: الرد وورق الصوت ----------
+    $("jarPaper").onclick = (e) => {
+      const el = e.target.closest("[data-media]");
+      const item = el && jar.find(j => j.id === el.dataset.media);
+      if (!item) return;
+      if (e.target.closest("[data-play]")) return playMessage(item);
+      if (e.target.closest("[data-jarreply]")) {
+        setReply(`ورقة من البرطمان: ${item.kind === "voice" ? "ورقة صوتية" : item.text}`.slice(0, 160));
+        go("chat");
+        $("chatInput").focus();
+      }
+    };
+    function jarRecUi(on) {
+      $("jarRec").innerHTML = on ? `وقّف وحطها في البرطمان <span id="jarRecTime">0:00</span>` : `${icon("mic")} سجّل ورقة صوتية`;
+      $("jarRecCancel").classList.toggle("hidden", !on);
+    }
+    $("jarRec").onclick = () => {
+      if (recorder) return endRecording(true);
+      startRecording({
+        start: () => jarRecUi(true),
+        tick: (s) => { $("jarRecTime").textContent = clock(s); },
+        stop: () => jarRecUi(false),
+        done: async (blob, dur) => {
+          const file = await storeFile(blob, "voice", dur);
+          if (file && !await safely(() => addDoc(collection(db, "jar"), { kind: "voice", file, text: "", uid: me(), createdAt: serverNow() }))) removeChunks(file);
+        }
+      });
+    };
+    $("jarRecCancel").onclick = () => endRecording(false);
+
+    // ---------- التذكيرات ----------
+    const REMINDERS = [
+      { key: "night", at: "22:00", title: "اكتب رسالة قبل النوم", page: "notes",
+        done: () => allNotes.some(n => n.author === auth.currentUser.email && dayKey(new Date(n.createdAt)) === dayKey()) },
+      { key: "draw", at: "20:00", title: "اسحب ورقة من البرطمان", page: "love",
+        done: () => localStorage.getItem(`drawn:${me()}`) === dayKey() },
+      { key: "put", at: "21:00", title: "حط ورقة في البرطمان", page: "love",
+        done: () => jar.some(j => j.uid === me() && dayKey(new Date(j.createdAt)) === dayKey()) }
+    ];
+    const reminderTime = (r) => localStorage.getItem(`remind:${r.key}`) ?? r.at;
+    function renderReminders() {
+      if (!auth.currentUser) return;
+      const now = new Date(), clockNow = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+      const due = REMINDERS.filter(r => reminderTime(r) && clockNow >= reminderTime(r) && !r.done());
+      if (capsules.some(c => capsuleReady(c) && !c.openedAt)) due.unshift({ title: "في كبسولة جه وقتها", page: "capsule" });
+      const html = due.map(r => `<div class="card reminder"><strong>${r.title}</strong><button class="chip" data-go="${r.page}">يلا</button></div>`).join("");
+      if ($("reminders").innerHTML !== html) $("reminders").innerHTML = html;
+    }
+    setInterval(renderReminders, 15000);
+    // رابط حدث يومي في تقويم Google، وده اللي بيرن والتطبيق مقفول
+    function calendarLink(r) {
+      const [h, m] = reminderTime(r).split(":").map(Number);
+      const start = new Date(); start.setHours(h, m, 0, 0);
+      const end = new Date(start.getTime() + 10 * 60000);
+      const stamp = (d) => `${dayKey(d).replace(/-/g, "")}T${String(d.getHours()).padStart(2, "0")}${String(d.getMinutes()).padStart(2, "0")}00`;
+      const q = new URLSearchParams({ action: "TEMPLATE", text: `Molaf: ${r.title}`, dates: `${stamp(start)}/${stamp(end)}`, recur: "RRULE:FREQ=DAILY", ctz: Intl.DateTimeFormat().resolvedOptions().timeZone });
+      return `https://calendar.google.com/calendar/render?${q}`;
+    }
+    function renderReminderSettings() {
+      $("remindList").innerHTML = REMINDERS.map(r => `<div class="remind-row"><label style="font-size:13px; font-weight:700;">${r.title}</label><input type="time" data-remind="${r.key}" value="${reminderTime(r)}" />${reminderTime(r) ? `<a href="${calendarLink(r)}" target="_blank" rel="noopener">ضيفه لتقويم الموبايل</a>` : ""}</div>`).join("");
+    }
+    $("remindList").onchange = (e) => {
+      if (!e.target.dataset.remind) return;
+      localStorage.setItem(`remind:${e.target.dataset.remind}`, e.target.value);
+      renderReminderSettings();
+      renderReminders();
+    };
+
+    // ---------- النبضة ----------
+    let pulseCooldown = 0, pulseText = "";
+    function renderPulseSetup() {
+      const topic = profiles[me()]?.topic;
+      $("myTopic").textContent = topic || "";
+      $("ntfyOpen").href = topic ? `ntfy://ntfy.sh/${topic}` : "#";
+    }
+    // كل واحد ليه قناة إشعارات باسم عشوائي صعب يتخمن
+    let makingTopic = false;
+    async function ensureTopic() {
+      if (makingTopic || !profiles[me()] || profiles[me()].topic) return;
+      makingTopic = true;
+      const random = [...crypto.getRandomValues(new Uint8Array(12))].map(b => b.toString(16).padStart(2, "0")).join("");
+      await saveProfile({ topic: `molaf-${random}` });
+      makingTopic = false;
+    }
+    $("copyTopic").onclick = async () => {
+      try { await navigator.clipboard.writeText($("myTopic").textContent); $("copyTopic").textContent = "اتنسخ ✓"; }
+      catch { alert("علّم على الاسم وانسخه بإيدك"); }
+    };
+    function beat() {
+      navigator.vibrate?.([200, 100, 200, 500, 200, 100, 200]);
+      $("pulseBtn").classList.remove("beating");
+      void $("pulseBtn").offsetWidth;
+      $("pulseBtn").classList.add("beating");
+    }
+    $("pulseBtn").onclick = async () => {
+      if (Date.now() - pulseCooldown < 8000) { $("pulseStatus").textContent = "استنى ثواني وابعت تاني"; return; }
+      pulseCooldown = Date.now();
+      beat();
+      if (!await safely(() => setDoc(doc(db, "pulses", me()), { at: serverNow() }))) return;
+      const topic = profiles[partnerId()]?.topic;
+      let pushed = false;
+      if (/^molaf-[0-9a-f]{24}$/.test(topic || "")) {
+        try {
+          pushed = (await fetch(`https://ntfy.sh/${topic}?title=Molaf&priority=high&tags=heartbeat`, { method: "POST", body: `${nameOf(me())} بعتلك نبضة` })).ok;
+        } catch (e) { console.warn(e); }
+      }
+      $("pulseStatus").textContent = pushed ? "النبضة اتبعتت، وكمان إشعار على الموبايل" : "النبضة اتسجلت، بس الإشعار ما اتبعتش";
+    };
+    function onPulses(all) {
+      const at = all[partnerId()]?.at || 0, key = `pulseSeen:${me()}`;
+      if (!partnerId() || at <= Number(localStorage.getItem(key) || 0)) return;
+      localStorage.setItem(key, at);
+      pulseText = `${nameOf(partnerId())} بعتلك نبضة • ${when(at)}`;
+      $("pulseStatus").textContent = pulseText;
+      beat();
+      renderReminders();
+    }
+
+    // ---------- عجلة القرار ----------
+    let wheel = { items: [] }, lastSpin = null, turn = 0, spinTimer = null;
+    const WHEEL_COLORS = ["#a8516a", "#c97a8e", "#7d6ba8", "#687442", "#425896", "#b07a4f"];
+    function renderWheel() {
+      const items = wheel.items || [], n = items.length;
+      const point = (a, r) => [150 + r * Math.sin(a), 150 - r * Math.cos(a)].map(v => v.toFixed(2)).join(" ");
+      $("wheelDisc").innerHTML = n === 0 ? `<circle cx="150" cy="150" r="140" fill="var(--border)"/>` : items.map((item, i) => {
+        const from = i / n * 2 * Math.PI, to = (i + 1) / n * 2 * Math.PI, mid = (i + .5) / n * 360;
+        const color = WHEEL_COLORS[i % WHEEL_COLORS.length];
+        const slice = n === 1 ? `<circle cx="150" cy="150" r="140" fill="${color}"/>` : `<path d="M150 150L${point(from, 140)}A140 140 0 0 1 ${point(to, 140)}Z" fill="${color}" stroke="#fff" stroke-width="1"/>`;
+        return `${slice}<text transform="rotate(${mid - 90} 150 150)" x="232" y="154" text-anchor="middle" fill="#fff" font-size="12" font-weight="700" direction="rtl">${escapeHtml(item.length > 14 ? item.slice(0, 13) + "…" : item)}</text>`;
+      }).join("");
+      $("wheelItems").innerHTML = items.map((item, i) => `<button class="chip" data-wheel="${i}">${escapeHtml(item)} ✕</button>`).join(" ");
+      $("spinBtn").disabled = n < 2 || !!spinTimer;
+    }
+    function onWheel(data) {
+      const spinBefore = wheel.spin?.id;
+      wheel = data || { items: [] };
+      const spin = wheel.spin;
+      renderWheel();
+      if (!spin) { clearTimeout(spinTimer); spinTimer = null; lastSpin = null; $("wheelResult").textContent = ""; renderWheel(); return; }
+      if (spin.id === lastSpin) return;
+      lastSpin = spin.id;
+      const animate = serverNow() - spin.at < 10000;
+      const target = (360 - (spin.index + .5) * 360 / wheel.items.length) % 360;
+      turn = animate ? turn + 1800 + ((target - turn % 360) + 360) % 360 : target;
+      $("wheelDisc").classList.toggle("spinning", animate);
+      $("wheelDisc").style.transform = `rotate(${turn}deg)`;
+      const done = () => { spinTimer = null; $("wheelResult").textContent = `العجلة اختارت: ${wheel.items[spin.index]}`; renderWheel(); };
+      clearTimeout(spinTimer);
+      if (animate) { $("wheelResult").textContent = "بتلف…"; spinTimer = setTimeout(done, 4100); renderWheel(); }
+      else done();
+    }
+    const saveWheel = (data) => safely(() => setDoc(doc(db, "settings", "wheel"), data));
+    $("wheelAdd").onclick = async () => {
+      const text = $("wheelInput").value.trim();
+      if (!text) return;
+      if ((wheel.items || []).length >= 12) return alert("أقصى حاجة 12 اختيار");
+      $("wheelInput").value = "";
+      await saveWheel({ items: [...(wheel.items || []), text] });
+    };
+    $("wheelItems").onclick = (e) => {
+      const i = e.target.dataset.wheel;
+      if (i !== undefined) saveWheel({ items: wheel.items.filter((_, k) => k !== Number(i)) });
+    };
+    $("spinBtn").onclick = () => saveWheel({ items: wheel.items, spin: { id: `w${Date.now()}`, index: Math.floor(Math.random() * wheel.items.length), at: serverNow() } });
+
+    // ---------- كبسولة الزمن ----------
+    let capsules = [];
+    const capsuleReady = (c) => serverNow() >= c.openAt;
+    function renderCapsules() {
+      $("capList").innerHTML = capsules.map(c => {
+        const date = new Date(c.openAt).toLocaleDateString("ar-EG", { day: "numeric", month: "long", year: "numeric" });
+        let body;
+        if (!capsuleReady(c)) body = `<div class="status" style="text-align:right;">${icon("lock")} تتفتح يوم ${date} • باقي ${Math.ceil((c.openAt - serverNow()) / 86400000)} يوم</div>`;
+        else if (!c.openedAt) body = `<button class="chip" data-capsule="${c.id}">جه وقتها، افتحها</button>`;
+        else body = `<div style="white-space:pre-wrap;">${escapeHtml(c.text)}</div>${imgTag(c.image)}`;
+        return `<div class="note-item"><strong>${escapeHtml(c.title)}</strong>${body}<div class="note-meta"><span>من ${escapeHtml(nameOf(c.uid))}</span>${c.uid === me() ? delBtn("capsules", c.id) : ""}</div></div>`;
+      }).join("");
+    }
+    $("capList").onclick = (e) => {
+      const id = e.target.closest("[data-capsule]")?.dataset.capsule;
+      if (id) safely(() => updateDoc(doc(db, "capsules", id), { openedAt: serverNow() }));
+    };
+    $("capAdd").onclick = async () => {
+      const title = $("capTitle").value.trim(), text = $("capText").value.trim(), date = $("capDate").value;
+      if (!title || !text || !date) return alert("اكمل العنوان والرسالة والتاريخ");
+      const openAt = new Date(`${date}T00:00:00`).getTime();
+      if (openAt <= serverNow()) return alert("اختار تاريخ بعد النهارده");
+      $("capAdd").disabled = true;
+      const ok = await safely(async () => {
+        const data = { title, text, openAt, uid: me(), createdAt: serverNow() };
+        const file = $("capImage").files[0];
+        if (file) data.image = await compressImage(file, 900, 0.7);
+        await addDoc(collection(db, "capsules"), data);
+      });
+      if (ok) ["capTitle", "capText", "capDate", "capImage"].forEach(id => $(id).value = "");
+      $("capAdd").disabled = false;
+    };
+    function resetExtras2() {
+      wheel = { items: [] }; lastSpin = null; turn = 0; clearTimeout(spinTimer); spinTimer = null; capsules = []; pulseText = "";
+      ["capList", "wheelItems", "wheelDisc", "wheelResult", "pulseStatus", "myTopic"].forEach(id => $(id).innerHTML = "");
+      ["wheelInput", "capTitle", "capText", "capDate", "capImage"].forEach(id => $(id).value = "");
+      $("typingBubble").classList.add("hidden");
+    }
+
+    // ---------- ريأكشنات كل واحد ----------
+    const EMOJIS = "❤️ 🩷 🧡 💛 💚 💙 💜 🖤 🤍 💕 💞 💓 💗 💖 💘 💝 😍 🥰 😘 😗 😚 😙 🤗 🤭 😊 😇 🙂 😉 😌 😋 😜 🤪 😝 😂 🤣 😅 😆 😁 😄 🥲 🥹 😭 😢 😔 😞 🥺 😤 😠 😡 🤬 😱 😨 😳 🙄 😏 😒 😴 🤤 🤔 🤨 😐 🫠 🤯 🥳 😎 🤓 🫣 🫢 👍 👎 👏 🙌 🫶 🤝 🙏 💪 👌 🤌 ✌️ 🤞 👀 💋 🌹 🌷 🌸 🌻 🍫 🍕 🎂 🎁 🎉 🔥 ✨ ⭐ 🌙 ☀️ 🐱 🐶 🐻 🐼 💯".split(" ");
+    let onEmoji = null;
+    const myReacts = () => profiles[me()]?.reacts?.length ? profiles[me()].reacts : REACTS;
+    // نفس الإيموجي تاني = شيل الريأكشن
+    function react(id, value) {
+      const current = messages.find(x => x.id === id)?.reactions?.[me()];
+      safely(() => updateDoc(doc(db, "messages", id), { [`reactions.${me()}`]: current === value ? "" : value }));
+    }
+    function openEmoji(pick) {
+      onEmoji = pick;
+      document.activeElement?.blur();
+      $("emojiInput").value = "";
+      $("emojiSheet").classList.remove("hidden");
+    }
+    function closeEmoji() { $("emojiSheet").classList.add("hidden"); onEmoji = null; }
+    function chooseEmoji(value) { const pick = onEmoji; closeEmoji(); pick?.(value); }
+    function firstEmoji(text) {
+      const first = Intl.Segmenter ? [...new Intl.Segmenter().segment(text.trim())][0]?.segment : text.trim();
+      return first && first.length <= 16 && /\p{Extended_Pictographic}|\p{Regional_Indicator}|\u20E3/u.test(first) ? first : "";
+    }
+    $("emojiGrid").innerHTML = EMOJIS.map(x => `<button data-emoji="${x}">${x}</button>`).join("");
+    $("emojiSheet").onclick = (e) => {
+      if (e.target === $("emojiSheet")) closeEmoji();
+      else if (e.target.dataset.emoji) chooseEmoji(e.target.dataset.emoji);
+    };
+    $("emojiUse").onclick = () => {
+      const value = firstEmoji($("emojiInput").value);
+      if (value) chooseEmoji(value); else alert("اكتب إيموجي واحد");
+    };
+    function renderReactSlots() {
+      $("reactSlots").innerHTML = myReacts().map((x, i) => `<button data-slot="${i}">${escapeHtml(x)}</button>`).join("");
+    }
+    $("reactSlots").onclick = (e) => {
+      const slot = e.target.dataset.slot;
+      if (slot === undefined) return;
+      openEmoji(async (value) => {
+        const reacts = [...myReacts()];
+        reacts[Number(slot)] = value;
+        await saveProfile({ reacts });
+      });
+    };
+
     // ---------- الوردة وصالحني ----------
     function renderFlower() {
       const ids = Object.keys(profiles);
@@ -1397,18 +1974,20 @@
     function renderJar() {
       const fromPartner = jar.filter(j => j.uid !== me());
       $("jarCount").textContent = `في البرطمان ${jar.length} ورقة، منهم ${fromPartner.length} ليك`;
+      const body = (j) => j.kind === "voice" ? `<div class="media">${mediaHtml(j)}</div>` : `<div>${escapeHtml(j.text)}</div>`;
       let html = "";
       if (drawn) {
         // نفس الورقة طول اليوم
         const seed = [...dayKey()].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
         const sorted = [...fromPartner].sort((a, b) => a.id.localeCompare(b.id));
         const p = sorted[seed % (sorted.length || 1)];
-        html = p ? `<div class="note-item">${escapeHtml(p.text)}</div>` : `<div class="status">لسه مفيش ورق ليك</div>`;
+        html = p ? `<div class="note-item" data-media="${p.id}">${body(p)}<button class="chip" data-jarreply>${icon("reply")} رد في الشات</button></div>` : `<div class="status">لسه مفيش ورق ليك</div>`;
       }
-      const mine = jar.filter(j => j.uid === me()).map(j => `<div class="note-item">${escapeHtml(j.text)} ${delBtn("jar", j.id)}</div>`).join("");
-      $("jarPaper").innerHTML = html + (mine ? `<details style="margin-top:10px;"><summary>ورقي أنا</summary>${mine}</details>` : "");
+      const open = $("jarPaper").querySelector("details")?.open ? "open" : "";
+      const mine = jar.filter(j => j.uid === me()).map(j => `<div class="note-item" data-media="${j.id}">${body(j)}${delBtn("jar", j.id)}</div>`).join("");
+      $("jarPaper").innerHTML = html + (mine ? `<details ${open} style="margin-top:10px;"><summary>ورقي أنا</summary>${mine}</details>` : "");
     }
-    $("jarDraw").onclick = () => { drawn = true; renderJar(); };
+    $("jarDraw").onclick = () => { drawn = true; localStorage.setItem(`drawn:${me()}`, dayKey()); renderJar(); renderReminders(); };
 
     // ---------- افتحها لما ----------
     function renderLetters() {
@@ -1475,7 +2054,7 @@
         if (values.some(v => !v)) { alert("اكمل الخانات الأول"); return; }
         $(button).disabled = true;
         const ok = await safely(async () => {
-          const data = { ...build(values), uid: me(), createdAt: Date.now() };
+          const data = { ...build(values), uid: me(), createdAt: serverNow() };
           const file = imageId && $(imageId).files[0];
           if (file) data.image = await compressImage(file, 900, 0.7);
           await addDoc(collection(db, col), data);
@@ -1515,6 +2094,7 @@
         profiles = Object.fromEntries(snap.docs.map(d => [d.id, d.data()]));
         $("whoScreen").classList.toggle("hidden", !!profiles[me()]);
         updateHeader();
+        ensureTopic(); renderPulseSetup(); renderCapsules(); renderReactSlots();
         if (currentPage === "profile" && !document.activeElement.id.startsWith("prof")) fillProfile();
         renderChat(false); renderFlower(); renderLetters(); renderQuiz(); renderMakeup();
       });
@@ -1524,19 +2104,30 @@
       });
       listen(collection(db, "flower"), (snap) => { flowerDays = snap.docs.map(d => d.data()); renderFlower(); });
       listen(doc(db, "settings", "makeup"), (snap) => { makeup = snap.exists() ? snap.data() : null; renderMakeup(); });
-      list("jar", x => { jar = x; renderJar(); });
+      list("jar", x => { jar = x; renderJar(); renderReminders(); });
       list("openwhen", x => { letters = x; renderLetters(); });
       list("quiz", x => { quiz = x; renderQuiz(); });
       list("memories", x => { memories = x; renderMemories(); });
       list("dreams", x => { dreams = x; renderDreams(); });
       listenMessages();
       listen(doc(db, "settings", "chatbg"), (snap) => { chatBg = snap.exists() ? snap.data().image : ""; applyBg(); });
-      heartbeat();
+      syncClock().then(heartbeat);
+      listen(collection(db, "pulses"), (snap) => onPulses(Object.fromEntries(snap.docs.map(d => [d.id, d.data()]))));
+      listen(doc(db, "settings", "wheel"), (snap) => onWheel(snap.exists() ? snap.data() : null));
+      list("capsules", x => { capsules = x; renderCapsules(); renderReminders(); });
+      $("capDate").min = dayKey(new Date(Date.now() + 86400000));
+      listen(doc(db, "settings", "together"), (snap) => onTogether(snap.exists() ? snap.data() : null));
       renderFlower();
+      renderReminders();
     }
     function resetExtras() {
       closeLock(); chatBg = ""; applyBg(); $("bgThumbs").innerHTML = "";
       resetMedia();
+      resetTogether();
+      resetExtras2();
+      closeEmoji();
+      $("reactSlots").innerHTML = "";
+      $("reminders").innerHTML = ""; $("remindList").innerHTML = "";
       profiles = {}; messages = []; jar = []; letters = []; quiz = []; memories = []; dreams = [];
       status = {}; flowerDays = []; makeup = null; msgLimit = 100; stopMessages = null; selectedMsg = null; drawn = false;
       ["msgs","jarPaper","jarCount","owList","quizList","score","memList","dreamList","monthCard","makeupBanner","headAvatar","myAvatar","plant","errorLine","chatBadge"].forEach(id => $(id).innerHTML = "");
