@@ -227,12 +227,29 @@
     .emoji-grid button, .slots button { background: transparent; border: none; border-radius: 50%; font-size: 24px; cursor: pointer; padding: 6px 0; }
     .slots { display: flex; justify-content: center; gap: 8px; }
     .slots button { width: 46px; height: 46px; border: 1px solid var(--border); }
+    #sky { width: 100%; display: block; border-radius: 26px; background: radial-gradient(120% 90% at 50% 0%, #2a3566, #0b1020 70%); }
+    .star { cursor: pointer; fill: #ffe9b0; filter: drop-shadow(0 0 5px #ffe9b0); }
+    .star.on { fill: #fff; filter: drop-shadow(0 0 10px #fff); }
+    .twinkle { animation: twinkle 2.6s ease-in-out infinite alternate; }
+    @keyframes twinkle { from { opacity: .25; } to { opacity: 1; } }
+    .ticket { position: relative; margin-top: 14px; border-radius: 22px; padding: 16px 20px; color: #fff; background: linear-gradient(135deg, rgba(var(--accent-deep),.96), rgba(var(--accent2),.9)); }
+    .ticket::before, .ticket::after { content: ""; position: absolute; top: 58%; width: 22px; height: 22px; border-radius: 50%; background: var(--bg); }
+    .ticket::before { right: -11px; } .ticket::after { left: -11px; }
+    .ticket h3 { color: #fff; font-size: 20px; }
+    .ticket .tear { border-top: 2px dashed rgba(255,255,255,.55); margin: 10px -6px; }
+    .ticket .chip, .ticket a.chip { color: var(--text); text-decoration: none; display: inline-block; }
+    .ticket .del-btn { color: #fff; }
+    .special { text-align: center; background: linear-gradient(135deg, rgba(var(--accent),.95), rgba(var(--accent2),.85)) !important; color: #fff; }
+    .petals { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 110; }
+    .petals i { position: absolute; top: -30px; width: 14px; height: 18px; border-radius: 80% 0 80% 50%; background: linear-gradient(135deg, #f4a6b8, #b23a5a); animation: fall linear 3 forwards; opacity: 0; }
+    @keyframes fall { 0% { transform: translate(0, 0) rotate(0); opacity: .9; } 100% { transform: translate(60px, 105vh) rotate(540deg); opacity: .7; } }
     .hidden { display: none !important; }
     .badge { display: inline-block; background: rgba(255,255,255,0.2); padding: 4px 12px; border-radius: 99px; font-size: 12px; margin-top: 6px; }
     .status { font-size: 12px; color: var(--muted); text-align: center; margin-top: 8px; }
   </style>
 </head>
 <body>
+  <div class="petals" id="petals"></div>
   <div class="splash" aria-hidden="true">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"><path d="M12 20.500S3 15 3 8.800A4.800 4.800 0 0 1 12 6.400a4.800 4.800 0 0 1 9 2.400c0 6.200-9 11.700-9 11.700z"/></svg>
     <div class="splash-name">محمد وسولاف</div>
@@ -331,6 +348,7 @@
     </div>
     <div id="makeupBanner" class="banner hidden"></div>
     <section class="page active" id="page-home">
+      <div class="card special hidden" id="specialCard"></div>
       <div id="reminders"></div>
     <!-- عداد الأيام -->
     <div class="card days-hero">
@@ -397,12 +415,15 @@
       <button class="menu-row" data-go="love"><svg class="ic"><use href="#i-mail"/></svg><span class="t">ركن الحب<small>البرطمان ورسايل افتحها لما</small></span><svg class="ic"><use href="#i-chev"/></svg></button>
     </section>
     <section class="page" id="page-memoriesHub">
+      <button class="menu-row" data-go="sky"><svg class="ic"><use href="#i-star"/></svg><span class="t">خريطة النجوم<small>كل ذكرى نجمة</small></span><svg class="ic"><use href="#i-chev"/></svg></button>
       <button class="menu-row" data-go="capsule"><svg class="ic"><use href="#i-lock"/></svg><span class="t">كبسولة الزمن<small>تتفتح في اليوم اللي تحددوه</small></span><svg class="ic"><use href="#i-chev"/></svg></button>
       <button class="menu-row" data-go="memories"><svg class="ic"><use href="#i-map"/></svg><span class="t">خريطة ذكرياتنا<small>محطاتنا المهمة</small></span><svg class="ic"><use href="#i-chev"/></svg></button>
       <button class="menu-row" data-go="photos"><svg class="ic"><use href="#i-image"/></svg><span class="t">الصور<small>ألبومنا</small></span><svg class="ic"><use href="#i-chev"/></svg></button>
       <button class="menu-row" data-go="month"><svg class="ic"><use href="#i-calendar"/></svg><span class="t">ملخص الشهر<small>أحلى اللي حصل</small></span><svg class="ic"><use href="#i-chev"/></svg></button>
     </section>
     <section class="page" id="page-usHub">
+      <button class="menu-row" data-go="places"><svg class="ic"><use href="#i-map"/></svg><span class="t">لو كنا هناك<small>أماكن وخطط نحلم بيها</small></span><svg class="ic"><use href="#i-chev"/></svg></button>
+      <button class="menu-row" data-go="tickets"><svg class="ic"><use href="#i-play"/></svg><span class="t">تذكرة سينما<small>اعزموا بعض على فيلم</small></span><svg class="ic"><use href="#i-chev"/></svg></button>
       <button class="menu-row" data-go="wheel"><svg class="ic"><use href="#i-puzzle"/></svg><span class="t">عجلة القرار<small>محتارين؟ خليها تختار</small></span><svg class="ic"><use href="#i-chev"/></svg></button>
       <button class="menu-row" data-go="watch"><svg class="ic"><use href="#i-play"/></svg><span class="t">مع بعض<small>نتفرج ونسمع في نفس الوقت</small></span><svg class="ic"><use href="#i-chev"/></svg></button>
       <button class="menu-row" data-go="game"><svg class="ic"><use href="#i-puzzle"/></svg><span class="t">تعرفني قد إيه؟<small>أسئلة ونقط</small></span><svg class="ic"><use href="#i-chev"/></svg></button>
@@ -431,6 +452,31 @@
         <input type="file" id="capImage" accept="image/*" />
         <button class="btn" id="capAdd">اقفل الكبسولة</button>
         <div id="capList"></div>
+      </div>
+    </section>
+    <section class="page" id="page-sky">
+      <svg id="sky" viewBox="0 0 360 420" role="img" aria-label="خريطة النجوم"></svg>
+      <div id="starInfo" style="margin-top:12px;"></div>
+    </section>
+    <section class="page" id="page-places">
+      <div class="card">
+        <h3><svg class="ic"><use href="#i-map"/></svg>لو كنا هناك</h3>
+        <input type="text" id="placeName" placeholder="مكان في العالم" maxlength="60" />
+        <textarea id="placePlan" rows="2" placeholder="لو كنا هناك هنعمل..."></textarea>
+        <input type="file" id="placeImage" accept="image/*" />
+        <button class="btn" id="placeAdd">ضيف المكان</button>
+        <div id="placeList"></div>
+      </div>
+    </section>
+    <section class="page" id="page-tickets">
+      <div class="card">
+        <h3><svg class="ic"><use href="#i-play"/></svg>تذكرة سينما</h3>
+        <input type="text" id="ticketTitle" placeholder="اسم الفيلم" maxlength="60" />
+        <input type="date" id="ticketDate" />
+        <input type="time" id="ticketClock" />
+        <input type="url" id="ticketLink" placeholder="رابط الفيلم (اختياري)" dir="ltr" />
+        <button class="btn" id="ticketAdd">احجز وابعت التذكرة</button>
+        <div id="ticketList"></div>
       </div>
     </section>
     <section class="page" id="page-watch">
@@ -475,6 +521,11 @@
         <h3>الريأكشنات بتاعتي</h3>
         <p class="status" style="margin:0 0 10px;">دوس على أي واحد وغيّره</p>
         <div class="slots" id="reactSlots"></div>
+      </div>
+      <div class="card">
+        <h3><svg class="ic"><use href="#i-star"/></svg>يوم مميز</h3>
+        <p class="status" style="margin:0 0 10px;">التطبيق بيتزين في أعياد ميلادكم ويوم 17 من كل شهر</p>
+        <button class="btn" id="specialTry">جرّب الشكل</button>
       </div>
       <div class="card">
         <h3><svg class="ic"><use href="#i-moon"/></svg>التذكيرات</h3>
@@ -792,6 +843,7 @@
           if (d.s) document.getElementById("bdayS").value = d.s;
         }
         calcBdays();
+        renderSpecial();
       });
     }
 
@@ -962,9 +1014,9 @@
     // ---------- التنقل ----------
     const PARENT = { messagesHub:"home", memoriesHub:"home", usHub:"home", profile:"home",
       chat:"messagesHub", notes:"messagesHub", love:"messagesHub",
-      memories:"memoriesHub", photos:"memoriesHub", month:"memoriesHub", game:"usHub", wishes:"usHub", watch:"usHub", wheel:"usHub", capsule:"memoriesHub" };
+      memories:"memoriesHub", photos:"memoriesHub", month:"memoriesHub", game:"usHub", wishes:"usHub", watch:"usHub", wheel:"usHub", capsule:"memoriesHub", sky:"memoriesHub", places:"usHub", tickets:"usHub" };
     const TITLES = { home:"محمد وسولاف", messagesHub:"الرسايل", memoriesHub:"ذكرياتنا", usHub:"إحنا", profile:"البروفايل والإعدادات",
-      chat:"الشات", notes:"رسائل قبل النوم", love:"ركن الحب", memories:"خريطة ذكرياتنا", photos:"الصور", month:"ملخص الشهر", game:"تعرفني قد إيه؟", wishes:"أمنياتنا وأحلامنا", watch:"مع بعض", wheel:"عجلة القرار", capsule:"كبسولة الزمن" };
+      chat:"الشات", notes:"رسائل قبل النوم", love:"ركن الحب", memories:"خريطة ذكرياتنا", photos:"الصور", month:"ملخص الشهر", game:"تعرفني قد إيه؟", wishes:"أمنياتنا وأحلامنا", watch:"مع بعض", wheel:"عجلة القرار", capsule:"كبسولة الزمن", sky:"خريطة النجوم", places:"لو كنا هناك", tickets:"تذكرة سينما" };
     function show(page) {
       if (page !== currentPage) endRecording(false);
       currentPage = page;
@@ -976,7 +1028,8 @@
       document.body.classList.toggle("on-watch", page === "watch");
       $("backBtn").classList.toggle("hidden", page === "home");
       if (page === "profile" && auth.currentUser) { fillProfile(); renderSettings(); renderReminderSettings(); }
-      if (page === "home") renderReminders();
+      if (page === "home") { renderReminders(); renderSpecial(); }
+      if (page === "sky") renderSky();
       updateHeader();
       window.scrollTo(0, 0);
       if (page === "chat") { renderChat(true); markRead(); }
@@ -1741,6 +1794,8 @@
       if (!auth.currentUser) return;
       const now = new Date(), clockNow = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
       const due = REMINDERS.filter(r => reminderTime(r) && clockNow >= reminderTime(r) && !r.done());
+      if (tickets.some(t => t.answer !== "no" && ticketTime(t) > now && (t.date === dayKey() || (!t.answer && t.uid !== me()))))
+        due.unshift({ title: "عندكم تذكرة سينما", page: "tickets" });
       if (capsules.some(c => capsuleReady(c) && !c.openedAt)) due.unshift({ title: "في كبسولة جه وقتها", page: "capsule" });
       const html = due.map(r => `<div class="card reminder"><strong>${r.title}</strong><button class="chip" data-go="${r.page}">يلا</button></div>`).join("");
       if ($("reminders").innerHTML !== html) $("reminders").innerHTML = html;
@@ -1944,6 +1999,127 @@
       });
     };
 
+    // ---------- خريطة النجوم ----------
+    let pickedStar = null;
+    const hash = (text) => [...text].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261);
+    function renderSky() {
+      const sorted = [...memories].sort((a, b) => a.date.localeCompare(b.date));
+      const dust = Array.from({ length: 60 }, (_, i) => {
+        const h = hash(`dust${i}`);
+        return `<circle class="twinkle" cx="${h % 360}" cy="${(h >>> 9) % 420}" r="${.5 + (h >>> 20) % 10 / 10}" fill="#fff" style="animation-delay:-${i % 7 * .4}s"/>`;
+      }).join("");
+      // كل ذكرى في خانة لوحدها عشان النجوم ما تركبش على بعض
+      const rows = Math.max(6, Math.ceil(sorted.length / 5)), taken = new Set();
+      const points = sorted.map(m => {
+        const h = hash(m.id);
+        let cell = h % (rows * 5);
+        while (taken.has(cell)) cell = (cell + 1) % (rows * 5);
+        taken.add(cell);
+        return { m, x: cell % 5 * 68 + 30 + (h >>> 8) % 28, y: Math.floor(cell / 5) * (380 / rows) + 24 + (h >>> 16) % 20 };
+      });
+      const line = points.length > 1 ? `<polyline points="${points.map(p => `${p.x},${p.y}`).join(" ")}" fill="none" stroke="#9fb0ee" stroke-width=".6" opacity=".45"/>` : "";
+      const stars = points.map(p => `<g data-star="${p.m.id}"><circle cx="${p.x}" cy="${p.y}" r="20" fill="transparent" style="cursor:pointer"/><path class="star ${pickedStar === p.m.id ? "on" : ""}" transform="translate(${p.x} ${p.y})" d="M0-11L3-3L11 0L3 3L0 11L-3 3L-11 0L-3-3Z"/></g>`).join("");
+      $("sky").innerHTML = dust + line + stars;
+      const m = memories.find(x => x.id === pickedStar);
+      $("starInfo").innerHTML = m ? `<div class="note-item"><strong>${escapeHtml(m.title)}</strong><div class="status" style="text-align:right;">${escapeHtml(m.date)}</div>${imgTag(m.image)}</div>`
+        : `<div class="status">${memories.length ? "دوس على نجمة وافتكروها" : "السما مستنية أول ذكرى، ضيفوها من خريطة ذكرياتنا"}</div>`;
+    }
+    $("sky").onclick = (e) => {
+      const id = e.target.closest("[data-star]")?.dataset.star;
+      if (id) { pickedStar = id; renderSky(); }
+    };
+
+    // ---------- لو كنا هناك ----------
+    let places = [];
+    function renderPlaces() {
+      const drafts = {};
+      document.querySelectorAll("[data-plan]").forEach(i => drafts[i.dataset.plan] = i.value);
+      $("placeList").innerHTML = places.map(p => {
+        const plans = Object.entries(p.plans || {}).map(([uid, text]) => `<div><strong>${escapeHtml(nameOf(uid))}:</strong> ${escapeHtml(text)}</div>`).join("");
+        const add = p.plans?.[me()] ? "" : `<input type="text" data-plan="${p.id}" placeholder="وأنا هعمل..." /><button class="chip" data-plansend="${p.id}">ضيف</button>`;
+        return `<div class="note-item"><h3>${escapeHtml(p.place)}</h3>${imgTag(p.image)}${plans}${add}<div class="note-meta"><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.place)}" target="_blank" rel="noopener" style="color:var(--primary);">شوفها على الخريطة</a>${p.uid === me() ? delBtn("places", p.id) : ""}</div></div>`;
+      }).join("");
+      document.querySelectorAll("[data-plan]").forEach(i => i.value = drafts[i.dataset.plan] || "");
+    }
+    $("placeList").onclick = (e) => {
+      const id = e.target.dataset.plansend;
+      if (!id) return;
+      const text = document.querySelector(`[data-plan="${id}"]`).value.trim();
+      if (text) safely(() => updateDoc(doc(db, "places", id), { [`plans.${me()}`]: text }));
+    };
+
+    // ---------- تذكرة سينما ----------
+    let tickets = [];
+    const ticketTime = (t) => new Date(`${t.date}T${t.time}`);
+    function ticketCalendar(t) {
+      const start = ticketTime(t), end = new Date(start.getTime() + 2 * 3600000);
+      const stamp = (d) => `${dayKey(d).replace(/-/g, "")}T${String(d.getHours()).padStart(2, "0")}${String(d.getMinutes()).padStart(2, "0")}00`;
+      return `https://calendar.google.com/calendar/render?${new URLSearchParams({ action: "TEMPLATE", text: `سينما Molaf: ${t.title}`, dates: `${stamp(start)}/${stamp(end)}`, ctz: Intl.DateTimeFormat().resolvedOptions().timeZone })}`;
+    }
+    function renderTickets() {
+      $("ticketList").innerHTML = tickets.map(t => {
+        const mine = t.uid === me();
+        const state = t.answer === "yes" ? "الحجز اتأكد" : t.answer === "no" ? "محتاجين ميعاد تاني" : mine ? "مستني الرد" : "معزوم";
+        const buttons = !mine && !t.answer ? `<button class="chip" data-answer="yes" data-id="${t.id}">جاي طبعاً</button> <button class="chip" data-answer="no" data-id="${t.id}">ميعاد تاني</button>` : "";
+        const extra = t.answer === "no" ? "" : `<a class="chip" href="${ticketCalendar(t)}" target="_blank" rel="noopener">ضيفه للتقويم</a>${t.link ? ` <button class="chip" data-play-ticket="${t.id}">شغّل الفيلم</button>` : ""}`;
+        return `<div class="ticket"><small>تذكرة لشخصين • من ${escapeHtml(nameOf(t.uid))}</small><h3>${escapeHtml(t.title)}</h3><div>${ticketTime(t).toLocaleString("ar-EG", { weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit" })}</div><div class="tear"></div><div>${state}</div><div style="margin-top:8px;">${buttons} ${extra}</div>${mine ? delBtn("tickets", t.id) : ""}</div>`;
+      }).join("");
+    }
+    $("ticketList").onclick = async (e) => {
+      const { answer, id, playTicket } = e.target.dataset;
+      if (answer) safely(() => updateDoc(doc(db, "tickets", id), { answer }));
+      const t = playTicket && tickets.find(x => x.id === playTicket);
+      if (!t) return;
+      const yt = youtubeId(t.link);
+      if (await startTogether(yt ? { kind: "yt", src: yt, title: t.title } : { kind: "url", src: t.link, title: t.title })) go("watch");
+    };
+    $("ticketAdd").onclick = async () => {
+      const title = $("ticketTitle").value.trim(), date = $("ticketDate").value, time = $("ticketClock").value, link = $("ticketLink").value.trim();
+      if (!title || !date || !time) return alert("اكتب اسم الفيلم واليوم والساعة");
+      if (link && !/^https?:\/\//i.test(link)) return alert("الرابط لازم يبدأ بـ https://");
+      if (await safely(() => addDoc(collection(db, "tickets"), { title, date, time, link, answer: "", uid: me(), createdAt: serverNow() })))
+        ["ticketTitle", "ticketDate", "ticketClock", "ticketLink"].forEach(id => $(id).value = "");
+    };
+
+    // ---------- يوم مميز ----------
+    let celebrated = "", petalTimer = null;
+    function specialToday(date = new Date()) {
+      const same = (value) => { const [, m, d] = (value || "").split("-").map(Number); return m === date.getMonth() + 1 && d === date.getDate(); };
+      if (same($("bdayM").value)) return { title: "عيد ميلاد محمد", text: "كل سنة وانت طيب يا محمد" };
+      if (same($("bdayS").value)) return { title: "عيد ميلاد سولاف", text: "كل سنة وانتي طيبة يا سولاف" };
+      const months = (date.getFullYear() - 2026) * 12 + date.getMonth() - 11;
+      if (date.getDate() !== 17 || months < 1) return null;
+      return months % 12 === 0 ? { title: "عيد ذكراكم", text: `سنين مع بعض: ${months / 12}` } : { title: "يومكم المميز", text: `شهور مع بعض: ${months}` };
+    }
+    function rainPetals() {
+      clearTimeout(petalTimer);
+      $("petals").innerHTML = Array.from({ length: 28 }, (_, i) => `<i style="left:${(i * 37) % 100}%; animation-duration:${3 + i % 4}s; animation-delay:${(i % 9) * .35}s; transform:scale(${.7 + i % 3 * .25})"></i>`).join("");
+      petalTimer = setTimeout(() => { $("petals").innerHTML = ""; }, 22000);
+    }
+    function renderSpecial() {
+      if (!auth.currentUser) return;
+      const day = specialToday(), card = $("specialCard");
+      card.classList.toggle("hidden", !day);
+      if (!day) return;
+      card.innerHTML = `<h2>${day.title}</h2><div>${day.text}</div>`;
+      if (celebrated !== dayKey()) { celebrated = dayKey(); rainPetals(); }
+    }
+    setInterval(renderSpecial, 60000);
+    $("specialTry").onclick = () => {
+      go("home");
+      $("specialCard").classList.remove("hidden");
+      $("specialCard").innerHTML = "<h2>يوم مميز</h2><div>كده هيبقى شكل التطبيق في أيامكم</div>";
+      rainPetals();
+      setTimeout(renderSpecial, 8000);
+    };
+
+    function resetExtras3() {
+      places = []; tickets = []; pickedStar = null; celebrated = ""; clearTimeout(petalTimer);
+      ["sky", "starInfo", "placeList", "ticketList", "petals"].forEach(id => $(id).innerHTML = "");
+      ["placeName", "placePlan", "placeImage", "ticketTitle", "ticketDate", "ticketClock", "ticketLink"].forEach(id => $(id).value = "");
+      $("specialCard").classList.add("hidden");
+    }
+
     // ---------- الوردة وصالحني ----------
     function renderFlower() {
       const ids = Object.keys(profiles);
@@ -2067,6 +2243,7 @@
     adder("owAdd", "openwhen", ["owTitle", "owText"], null, ([title, text]) => ({ title, text }));
     adder("quizAdd", "quiz", ["quizQ", "quizA"], null, ([question, answer]) => ({ question, answer }));
     adder("memAdd", "memories", ["memTitle", "memDate"], "memImage", ([title, date]) => ({ title, date }));
+    adder("placeAdd", "places", ["placeName", "placePlan"], "placeImage", ([place, plan]) => ({ place, plans: { [me()]: plan } }));
     adder("dreamAdd", "dreams", ["dreamTitle"], "dreamImage", ([title]) => ({ title, progress: 0 }));
 
     // ---------- ملخص الشهر ----------
@@ -2094,7 +2271,7 @@
         profiles = Object.fromEntries(snap.docs.map(d => [d.id, d.data()]));
         $("whoScreen").classList.toggle("hidden", !!profiles[me()]);
         updateHeader();
-        ensureTopic(); renderPulseSetup(); renderCapsules(); renderReactSlots();
+        ensureTopic(); renderPlaces(); renderTickets(); renderPulseSetup(); renderCapsules(); renderReactSlots();
         if (currentPage === "profile" && !document.activeElement.id.startsWith("prof")) fillProfile();
         renderChat(false); renderFlower(); renderLetters(); renderQuiz(); renderMakeup();
       });
@@ -2107,7 +2284,7 @@
       list("jar", x => { jar = x; renderJar(); renderReminders(); });
       list("openwhen", x => { letters = x; renderLetters(); });
       list("quiz", x => { quiz = x; renderQuiz(); });
-      list("memories", x => { memories = x; renderMemories(); });
+      list("memories", x => { memories = x; renderMemories(); renderSky(); });
       list("dreams", x => { dreams = x; renderDreams(); });
       listenMessages();
       listen(doc(db, "settings", "chatbg"), (snap) => { chatBg = snap.exists() ? snap.data().image : ""; applyBg(); });
@@ -2116,6 +2293,9 @@
       listen(doc(db, "settings", "wheel"), (snap) => onWheel(snap.exists() ? snap.data() : null));
       list("capsules", x => { capsules = x; renderCapsules(); renderReminders(); });
       $("capDate").min = dayKey(new Date(Date.now() + 86400000));
+      $("ticketDate").min = dayKey();
+      list("places", x => { places = x; renderPlaces(); });
+      list("tickets", x => { tickets = x; renderTickets(); renderReminders(); });
       listen(doc(db, "settings", "together"), (snap) => onTogether(snap.exists() ? snap.data() : null));
       renderFlower();
       renderReminders();
@@ -2125,6 +2305,7 @@
       resetMedia();
       resetTogether();
       resetExtras2();
+      resetExtras3();
       closeEmoji();
       $("reactSlots").innerHTML = "";
       $("reminders").innerHTML = ""; $("remindList").innerHTML = "";
